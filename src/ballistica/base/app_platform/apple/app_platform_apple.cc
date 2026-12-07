@@ -11,7 +11,7 @@
 #include "ballistica/base/app_platform/apple/from_swift.h"
 #endif
 
-#if BA_XCODE_BUILD
+#if BA_XCODE_BUILD && !BA_PLATFORM_IOS
 // This needs to be below ballistica headers since it relies on
 // some types in them but does not include headers itself.
 #include <BallisticaKit-Swift.h>
@@ -144,9 +144,13 @@ void AppPlatformApple::LoginAdapterBackEndActiveChange(
 
 auto AppPlatformApple::SupportsOpenDirExternally() -> bool {
 #if BA_XCODE_BUILD && (BA_PLATFORM_MACOS || BA_PLATFORM_IOS)
-  // iOS shows dirs in the Files app (which only reaches our Documents
-  // dir; anything else falls back to a screen message with the path).
+#if BA_PLATFORM_IOS
+  // The host exposes Documents in Files but does not implement a way to
+  // launch Files at a specific directory.
+  return false;
+#else
   return true;
+#endif
 #else
   return AppPlatform::SupportsOpenDirExternally();
 #endif
@@ -172,9 +176,9 @@ void AppPlatformApple::OpenFileExternally(const std::string& path) {
 
 auto AppPlatformApple::HaveStringEditor() -> bool {
 #if BA_PLATFORM_IOS_TVOS && BA_XCODE_BUILD
-  // iOS/tvOS text entry goes through our UIKit editor dialog; those
-  // platforms feed the engine no text events for inline editing.
-  return true;
+  // The initial public UIKit host has no native string-editor UI.
+  // Do not advertise one until the host can complete or cancel edits.
+  return false;
 #else
   // Mac edits text widgets inline from real key/text events.
   return AppPlatform::HaveStringEditor();

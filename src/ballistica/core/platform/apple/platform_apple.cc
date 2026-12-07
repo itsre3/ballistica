@@ -30,7 +30,7 @@
 #include "ballistica/shared/ballistica.h"
 #include "ballistica/shared/generic/utils.h"
 
-#if BA_XCODE_BUILD
+#if BA_XCODE_BUILD && !BA_PLATFORM_IOS
 // This needs to be below ballistica headers since it relies on
 // some types in them but does not include headers itself.
 #include <BallisticaKit-Swift.h>

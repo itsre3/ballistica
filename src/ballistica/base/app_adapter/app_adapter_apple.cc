@@ -26,11 +26,13 @@
 #include "ballistica/shared/foundation/event_loop.h"
 #include "ballistica/shared/foundation/input_types.h"
 
+#if !BA_PLATFORM_IOS
 // clang-format off
 // This needs to be below ballistica headers since it relies on
 // some types in them but does not include headers itself.
 #include <BallisticaKit-Swift.h>
 // clang-format on
+#endif
 
 namespace ballistica::base {
 
@@ -229,15 +231,9 @@ void AppAdapterApple::TerminateApp() {
 }
 
 auto AppAdapterApple::CanSoftQuit() -> bool {
-  // On iPad a soft quit closes our window, which is a standard action
-  // there (it is what the system window controls' close button does).
-  // iPhone and tvOS have no window concept and apps there must never quit
-  // themselves, so nothing for them.
-#if BA_PLATFORM_IOS
-  return BallisticaKit::UIKitFromCpp::isTablet();
-#else
+  // This public UIKit host has no scene-closing bridge; let iPadOS manage
+  // the app's window and lifecycle.
   return false;
-#endif
 }
 
 void AppAdapterApple::DoSoftQuit() {

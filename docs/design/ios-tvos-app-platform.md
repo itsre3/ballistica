@@ -9,6 +9,23 @@ shell is wired to the engine, the build/staging pieces that make the app
 bundle work, the lifecycle and input model, and the invariants and
 verification rules that keep the platform healthy.
 
+## Public engine-host prototype
+
+The public checkout also contains an experimental XcodeGen host in
+`ballisticakit-xcode/`, driven by `.github/workflows/ios-engine.yml`. Its
+`EngineGLViewController` boots the public monolithic engine from a GLKView
+frame callback, forwards drawable-size/touch/lifecycle events through
+`ios_engine_bridge.mm`, and exposes `Documents/mods` through Files. It links
+the iOS arm64 static Python build and system OpenGL ES/CoreText; the private
+Plus feature-set library is not linked.
+
+This is a compile-and-link milestone, not yet an offline-playable build:
+audio is disabled, and the host copies the checked-in Python source and
+stdlib but does not assemble the `store-mobile` asset bundle. A successful
+unsigned `.app` build therefore does not establish that the game can boot or
+play offline. The workflow uploads the unsigned app bundle for inspection; it
+does not sign or export an installable IPA.
+
 ## Engine wiring: view controller drives everything
 
 `UIKitAppDelegate` is deliberately a no-op; the engine's entry point is
